@@ -5,4 +5,4 @@
 [![Crate License](https://img.shields.io/crates/l/iana-time-zone-haiku.svg)](https://crates.io/crates/iana-time-zone-haiku)
 [![build](https://github.com/strawlab/iana-time-zone/workflows/build/badge.svg?branch=main)](https://github.com/strawlab/iana-time-zone/actions?query=branch%3Amain)
 
-[iana-time-zone](https://github.com/strawlab/iana-time-zone) support crate for Haiku OS.
+Haiku support for [iana-time-zone](https://github.com/strict-rs/iana-time-zone). The upgrade package requires Rust `1.100` or newer. Applications depend on `iana-time-zone`, which selects this helper on Haiku.

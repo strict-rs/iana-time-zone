@@ -1,13 +1,17 @@
 [package]
 name = "api_gen"
-version = "0.0.0"
-edition = "2021"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.100"
 publish = false
 
 [dependencies]
-windows-bindgen = "0.59"
+windows-bindgen = "0.104.0"
 
-# Dissociate this crate from the root workspace to allow older Rust to build
-# the main crate within the workspace, without observing higher `rust-version`
-# requirements inside `windows-bindgen` and its dependencies.
+# Binding generation has its own dependency graph.
 [workspace]
+resolver = "3"
+
+[patch.crates-io]
+proc-macro2 = { version = "1.0.113", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }

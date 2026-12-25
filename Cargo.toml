@@ -1,55 +1,78 @@
 [package]
 name = "iana-time-zone"
 description = "get the IANA time zone for the current system"
-version = "0.1.65"
+version = "0.1.67"
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords = ["IANA", "time"]
+categories = ["date-and-time", "internationalization", "os"]
+readme = "README.md"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+include = ["/src/**", "/examples/**", "/README.md", "/LICENSE-*", "/CHANGELOG.md"]
+
+[features]
+# When enabled, the library will succeed to compile for unknown target platforms, and return an `Err(GetTimezoneError::OsError)` at runtime.
+fallback = ["iana-time-zone-native/fallback"]
+
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
+iana-time-zone-native.workspace = true
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+# Use the shared error type while this crate obtains the zone through Intl.
+iana-time-zone-native = { workspace = true, features = ["fallback"] }
+js-sys.workspace = true
+log.workspace = true
+wasm-bindgen.workspace = true
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
+wasm-bindgen-test.workspace = true
+
+[dev-dependencies]
+# chrono-tz uses DateTime::from_timestamp even though its declared minimum
+# predates that constructor. The parser does not need Chrono's system clock.
+chrono.workspace = true
+chrono-tz.workspace = true
+# Set the minimum directly. Enabling getrandom/js would introduce a second
+# wasm-bindgen provider into the distributed test graph.
+cfg-if.workspace = true
+
+[workspace]
+resolver = "3"
+members = [".", "haiku", "native"]
+default-members = ["."]
+
+[workspace.package]
 authors = [
     "Andrew Straw <strawman@astraw.com>",
     "René Kijewski <rene.kijewski@fu-berlin.de>",
     "Ryan Lopopolo <rjl@hyperbo.la>",
 ]
-repository = "https://github.com/strawlab/iana-time-zone"
+edition = "2024"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
-keywords = ["IANA", "time"]
-categories = ["date-and-time", "internationalization", "os"]
-readme = "README.md"
-edition = "2021"
-rust-version = "1.62.0"
+repository = "https://github.com/strict-rs/iana-time-zone"
+publish = ["cargo-upgrade"]
 
-[features]
-# When enabled, the library will succeed to compile for unknown target platforms, and return an `Err(GetTimezoneError::OsError)` at runtime.
-fallback = []
+[workspace.dependencies]
+android_system_properties = "0.1.7"
+cc = "1.15.0"
+cfg-if = "1.0.5"
+chrono = { version = "0.4.46", default-features = false }
+chrono-tz = "0.10.4"
+core-foundation-sys = "0.8.7"
+iana-time-zone-haiku = { path = "haiku", version = "0.1.3", registry = "cargo-upgrade" }
+iana-time-zone-native = { path = "native", version = "0.1.0", registry = "cargo-upgrade" }
+js-sys = { version = "0.3.109", registry = "cargo-upgrade" }
+log = "0.4.35"
+wasm-bindgen = { version = "0.2.132", registry = "cargo-upgrade" }
+wasm-bindgen-test = { version = "0.3.82", registry = "cargo-upgrade" }
+windows-core = "0.101.0"
 
-[target.'cfg(target_os = "android")'.dependencies]
-android_system_properties = "0.1.5"
-
-[target.'cfg(target_vendor = "apple")'.dependencies]
-core-foundation-sys = "0.8.6"
-
-[target.'cfg(target_os = "windows")'.dependencies]
-windows-core = ">=0.56, <=0.62"
-
-[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
-js-sys = "0.3.66"
-# Set a minimum, but unused, dependency on `log` to ensure that cfg-if 1.0.0
-# gets pulled in in a minimal versions build for the indirect dependency from
-# `wasm-bindgen`.
-log = "0.4.14"
-wasm-bindgen = "0.2.89"
-
-[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dev-dependencies]
-wasm-bindgen-test = "0.3.46"
-getrandom = { version = "0.2.1", features = ["js"] }
-
-[target.'cfg(target_os = "haiku")'.dependencies]
-iana-time-zone-haiku = { version = "0.1.1", path = "haiku" }
-
-[dev-dependencies]
-chrono-tz = "0.10.1"
-# Set a minimum, but unused, dependency on `getrandom` to ensure that cfg-if
-# 1.0.0 gets pulled in in a minimal versions build for the indirect dependency
-# from `chrono`.
-getrandom = "0.2.1"
-
-[workspace]
-members = [".", "haiku"]
-default-members = ["."]
+[patch.crates-io]
+chrono = { version = "0.4.49", registry = "cargo-upgrade" }
+proc-macro2 = { version = "1.0.113", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { version = "3.0.14", registry = "cargo-upgrade" }

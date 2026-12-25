@@ -5,13 +5,20 @@
 [![Crate License](https://img.shields.io/crates/l/iana-time-zone.svg)](https://crates.io/crates/iana-time-zone)
 [![build](https://github.com/strawlab/iana-time-zone/actions/workflows/rust.yml/badge.svg)](https://github.com/strawlab/iana-time-zone/actions?query=branch%3Amain)
 
-This small utility crate gets the IANA time zone for the current system. This is
-also known as the [tz database], tzdata, the zoneinfo database, and the Olson
-database.
+This crate gets the IANA time zone for the current system. The IANA [tz database] is also known as tzdata, the zoneinfo database, and the Olson database.
 
 [tz database]: https://en.wikipedia.org/wiki/Tz_database
 
-Example:
+## Use the upgrade package
+
+Configure the `cargo-upgrade` registry and select the package in your manifest. On WebAssembly, use the same registry for `js-sys`, `wasm-bindgen`, and `wasm-bindgen-test` so the application resolves one binding provider.
+
+```toml
+[dependencies]
+iana-time-zone = { version = "0.1.67", registry = "cargo-upgrade" }
+```
+
+`get_timezone` returns the system time zone name or a `GetTimezoneError`.
 
 ```rust
 // Get the current time zone as a string.
@@ -19,18 +26,19 @@ let tz_str = iana_time_zone::get_timezone()?;
 println!("The current time zone is: {}", tz_str);
 ```
 
-You can test this is working on your platform with:
+Run the example to print the system time zone.
 
 ```
 cargo run --example get_timezone
 ```
 
-## Minimum supported rust version policy
+## Native lookup
 
-This crate has a minimum supported rust version (MSRV) of 1.62.0 for [Tier 1]
-platforms.
+Use [`iana-time-zone-native`](https://github.com/strict-rs/iana-time-zone/tree/upgrade/native) when a library needs system lookup only on native targets. It supplies the same `get_timezone` function and `GetTimezoneError` type used by this crate on those targets. Its dependency graph omits JavaScript bindings, so other dependencies can select their own binding provider. Use `iana-time-zone` for JavaScript hosts. It reads `Intl.DateTimeFormat` even when default features are disabled.
 
-[tier 1]: https://doc.rust-lang.org/1.62.0/rustc/platform-support.html
+## Minimum supported Rust version
+
+The upgrade packages use Rust 2024 and require Rust `1.100` or newer.
 
 Updates to the MSRV are sometimes necessary due to the MSRV of dependencies.
 MSRV updates will not be indicated as a breaking change to the semver version.

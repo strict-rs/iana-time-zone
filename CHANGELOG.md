@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.67]
+### Changed
+- Share system lookup and its error type with `iana-time-zone-native`. Keep JavaScript `Intl` lookup in `iana-time-zone`, including builds without default features.
+
 ## [0.1.65] - 2026-01-28
 ### Changed
 - Add wasi support ([#190](https://github.com/strawlab/iana-time-zone/pull/190))

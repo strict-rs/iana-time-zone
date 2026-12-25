@@ -1,4 +1,6 @@
---out src/windows_bindings.rs
+--out native/src/windows_bindings.rs
+--modules
+--full
 
 --filter
-    Windows.Globalization.Calendar
+    Windows.Globalization.Calendar::{CreateInstance, GetTimeZone}

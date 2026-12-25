@@ -3,7 +3,7 @@ name: build
 on:
   push:
     branches:
-      - main
+      - upgrade
   pull_request:
     branches: ["**"]
   schedule:
@@ -13,6 +13,10 @@ on:
 
 permissions: {}
 
+env:
+  CARGO_REGISTRY_GLOBAL_CREDENTIAL_PROVIDERS: cargo:token
+  CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
+
 jobs:
   test:
     strategy:
@@ -20,17 +24,13 @@ jobs:
       matrix:
         runs-on: [ubuntu-22.04, windows-2022, macos-latest]
         toolchain:
-          - "1.62"
+          - "1.100"
           - stable
           - nightly
         versions:
           - ""
           - -Zminimal-versions
         exclude:
-          # package `regex v1.11.1` cannot be built because it requires rustc
-          # 1.65 or newer, while the currently active rustc version is 1.62.0
-          - toolchain: "1.62"
-            versions: ""
           # Older proc-macro2 crates fail to compile on the latest nightly
           - toolchain: nightly
             versions: -Zminimal-versions
@@ -48,7 +48,8 @@ jobs:
         run: cargo generate-lockfile ${{ matrix.versions }}
         env:
           RUSTC_BOOTSTRAP: 1
-      - run: cargo test --all-targets
+      - run: cargo test --workspace --all-targets
+      - run: cargo test --workspace --doc
       - run: cargo run --example stress-test
 
   build-wasm:
@@ -59,12 +60,9 @@ jobs:
           - ""
           - -Zminimal-versions
         toolchain:
+          - "1.100"
           - stable
           - nightly
-        include:
-          # Without `-Zminimal-versions` a too recent bumpalo version is selected. Newer versions use `edition = "2021"`.
-          - versions: -Zminimal-versions
-          - toolchain: "1.62"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -79,7 +77,8 @@ jobs:
         run: cargo generate-lockfile ${{ matrix.versions }}
         env:
           RUSTC_BOOTSTRAP: 1
-      - run: cargo build --lib
+      - run: cargo build --lib --target wasm32-unknown-unknown
+      - run: cargo build --lib --no-default-features --target wasm32-unknown-unknown
 
   test-wasm:
     strategy:
@@ -238,18 +237,13 @@ jobs:
       fail-fast: false
       matrix:
         toolchain:
-          - "1.62"
+          - "1.100"
           - stable
         target:
           - x86_64-apple-ios
         versions:
           - ""
           - -Zminimal-versions
-        exclude:
-          # package `regex v1.11.1` cannot be built because it requires rustc
-          # 1.65 or newer, while the currently active rustc version is 1.62.0
-          - toolchain: "1.62"
-            versions: ""
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -273,17 +267,12 @@ jobs:
       fail-fast: false
       matrix:
         toolchain:
-          - "1.62"
+          - "1.100"
           - stable
           - nightly
         versions:
           - ""
           - -Zminimal-versions
-        exclude:
-          # package `cc v1.2.17` cannot be built because it requires rustc 1.63
-          # or newer, while the currently active rustc version is 1.62.0
-          - toolchain: "1.62"
-            versions: ""
     runs-on: ubuntu-latest
     env:
       RUSTFLAGS: -D warnings
@@ -461,10 +450,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Clean
-        run: rm -rf src/Windows.rs
       - name: Generate
-        run: cargo r --manifest-path=api_gen/Cargo.toml
+        run: cargo run --manifest-path api_gen/Cargo.toml
       - name: Diff generated Rust code
         run: test -z "$(git status --porcelain)" || (echo "::error::Generated files are different, please regenerate with cargo run --manifest-path=api_gen/Cargo.toml!"; git status; false)
 

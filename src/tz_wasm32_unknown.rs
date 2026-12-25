@@ -1,7 +1,12 @@
 use js_sys::{Array, Intl, Object, Reflect};
 use wasm_bindgen::JsValue;
 
-pub(crate) fn get_timezone_inner() -> Result<String, crate::GetTimezoneError> {
+/// Get the current IANA time zone from the JavaScript host.
+///
+/// # Errors
+///
+/// Returns [`crate::GetTimezoneError::OsError`] if the host provides no string time zone.
+pub fn get_timezone() -> Result<String, crate::GetTimezoneError> {
     let intl = Intl::DateTimeFormat::new(&Array::new(), &Object::new()).resolved_options();
     Reflect::get(&intl, &JsValue::from_str("timeZone"))
         .ok()
@@ -15,7 +20,7 @@ mod tests {
 
     #[wasm_bindgen_test]
     fn pass() {
-        let tz = super::get_timezone_inner().unwrap();
+        let tz = crate::get_timezone().unwrap();
         console_log!("tz={:?}", tz);
     }
 }
